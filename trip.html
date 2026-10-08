@@ -1,6 +1,8 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>힐마루케어 출장서류 관리 v1.05</title>
+<title>힐마루케어 출장서류 관리 v1.07</title>
+<!-- v1.07 | 2026-10-08 | 출장복명서에서 증빙첨부 Y(또는 금액)를 해제하면 기타실비의 해당 날짜 칸을 입력 내용·첨부까지 함께 비움 -->
+<!-- v1.06 | 2026-10-08 | 기타실비 연결 복구: 기타실비 탭을 열면 출장복명서에서 증빙첨부 Y(또는 기타실비 금액)인 날짜를 자동으로 불러옴, 복명서에서 보던 주차로 열림 -->
 <!-- v1.05 | 2026-09-28 | 출장신청서·출장복명서에 💾 저장 버튼 추가(누르면 바로 저장·저장 상태 표시), 자동 저장은 그대로 -->
 <!-- v1.04 | 2026-09-28 | 출장신청서·출장복명서를 최근 4주(이번 주 포함)만 Firebase에 자동 저장, 그 이전 주차는 자동 삭제. 기타실비는 저장 안 함(그대로) -->
 <!-- v1.03 | 2026-09-28 | 대상자목록 저장소를 Firebase로 변경(업무관리와 같은 계정·같은 DB), 업무관리로 돌아가기 버튼, 공개 사이트용으로 내장 대상자 데이터 제거 -->
@@ -546,7 +548,7 @@ tr.schedCancelledRow td:not(.schedMgmtCol){background:#f8fafc}
 <header>
   <a href="./" class="no-print" id="tripBackBtn" style="background:#334155;color:#fff;border-radius:8px;padding:5px 11px;font-size:14px;font-weight:700;text-decoration:none">← 업무관리</a>
   <h1>출장서류 관리</h1>
-  <span class="badge">v1.05 · 2026-09-28</span>
+  <span class="badge">v1.07 · 2026-10-08</span>
   <span class="badge g" id="tripAcct">대상자목록 · Firebase 연결 중…</span>
   <button id="hdrExportBtn2" class="no-print" style="background:#0284c7;color:#fff;border-radius:8px;padding:5px 11px;font-size:14px;font-weight:600;">📤 JSON 내보내기</button>
   <button id="hdrImportBtn2" class="no-print" style="background:#7c3aed;color:#fff;border-radius:8px;padding:5px 11px;font-size:14px;font-weight:600;">📥 JSON 불러오기</button>
@@ -2777,6 +2779,7 @@ window.SchedApp = (function(){
             }
           }
         }
+        if(this.dataset.f==='증빙첨부' || this.dataset.f==='기타실비') syncExpenseFromReport(tripReportWeek); // [v1.06]
         autosave(); renderTripReport();
       };
     });
@@ -2823,9 +2826,51 @@ window.SchedApp = (function(){
 
   // ---------- 기타실비 렌더 ----------
   let tripExpenseWeek=null;
+  let tripExpenseWeekPicked=false; // [v1.06] 기타실비 탭에서 직접 주차를 고르기 전까지는 출장복명서에서 보던 주차를 따라감
+  // [v1.06] 출장복명서에서 증빙첨부 Y 또는 기타실비 금액이 있는 날짜 목록 (출장여비 정산대장 행 순서 = 방문일자 고유 날짜 순서)
+  function reportExpenseDates(week){
+    const rep=state.tripReport[week]||{};
+    const dCnt={};
+    (rep.visits||[]).forEach(v=>{ if(v.방문일자) dCnt[v.방문일자]=(dCnt[v.방문일자]||0)+1; });
+    const uDates=Object.keys(dCnt).sort();
+    const out=[];
+    (rep.expenses||[]).forEach((exp,i)=>{
+      if(!exp||!uDates[i]) return;
+      if(exp.증빙첨부==='Y' || (exp.기타실비 && Number(exp.기타실비)>0)) out.push(uDates[i]);
+    });
+    return out;
+  }
+  // [v1.06] 기타실비 탭에 날짜 자동 반영 — 없으면 추가, 복명서에서 빠진 날짜는 '자동으로 넣었고 아직 아무것도 안 쓴 칸'만 비움
+  function syncExpenseFromReport(week){
+    const dates=reportExpenseDates(week);
+    if(!state.tripExpense[week]) state.tripExpense[week]={meta:{},items:[]};
+    const expItems=state.tripExpense[week].items||(state.tripExpense[week].items=[]);
+    let added=0;
+    // [v1.07] 복명서에서 Y·금액이 해제된 날짜는 입력 내용(증빙구분·첨부페이지·첨부파일)까지 함께 비움
+    const visitDates=new Set(((state.tripReport[week]||{}).visits||[]).map(v=>v.방문일자).filter(Boolean));
+    expItems.forEach(it=>{
+      if(it&&it.출장일자&&!dates.includes(it.출장일자)&&(it.auto||visitDates.has(it.출장일자))){
+        it.출장일자=''; it.증빙구분=''; it.첨부페이지=''; it.files=[]; delete it.auto;
+      }
+    });
+    dates.forEach(dateKey=>{
+      if(expItems.some(it=>it&&it.출장일자===dateKey)) return;
+      const slot=expItems.findIndex(it=>it&&!it.출장일자&&!(it.files&&it.files.length)&&!it.증빙구분&&!it.첨부페이지);
+      if(slot>=0){ expItems[slot].출장일자=dateKey; expItems[slot].auto=true; }
+      else expItems.push({출장일자:dateKey,증빙구분:'',첨부페이지:'',files:[],auto:true});
+      added++;
+    });
+    // 날짜순으로 정리(빈 칸은 뒤로)
+    const filled=expItems.filter(it=>it&&it.출장일자).sort((a,b)=>a.출장일자.localeCompare(b.출장일자));
+    const empty=expItems.filter(it=>!(it&&it.출장일자));
+    state.tripExpense[week].items=filled.concat(empty);
+    return {added, total:dates.length};
+  }
   function renderTripExpense(){
     const wrap=document.getElementById('sp-trip-expense'); if(!wrap) return;
+    if(!tripExpenseWeekPicked && tripReportWeek) tripExpenseWeek=tripReportWeek;
     if(!tripExpenseWeek) tripExpenseWeek=getCurrentWeekKey();
+    syncExpenseFromReport(tripExpenseWeek);
     const weekKeys=Object.keys(state.tripExpense||{}).sort().reverse();
     if(!weekKeys.includes(tripExpenseWeek)) weekKeys.unshift(tripExpenseWeek);
     const data=state.tripExpense[tripExpenseWeek]||{meta:{},items:[]};
@@ -2885,11 +2930,11 @@ window.SchedApp = (function(){
     html+='</tbody></table></div>';
     wrap.innerHTML=html;
 
-    wrap.querySelector('#tripExpWeekSel').onchange=function(){ tripExpenseWeek=this.value; renderTripExpense(); };
+    wrap.querySelector('#tripExpWeekSel').onchange=function(){ tripExpenseWeek=this.value; tripExpenseWeekPicked=true; renderTripExpense(); };
     wrap.querySelector('#tripExpAddWeekBtn').onclick=function(){
       showAddWeekModal(function(newKey){
         if(!state.tripExpense[newKey]) state.tripExpense[newKey]={meta:{},items:[]};
-        tripExpenseWeek=newKey; autosave(); renderTripExpense();
+        tripExpenseWeek=newKey; tripExpenseWeekPicked=true; autosave(); renderTripExpense();
       });
     };
     wrap.querySelector('#tripExpDelWeekBtn').onclick=function(){
@@ -2920,15 +2965,10 @@ window.SchedApp = (function(){
       const dCnt={};
       repVisits.forEach(v=>{ if(v.방문일자) dCnt[v.방문일자]=(dCnt[v.방문일자]||0)+1; });
       const uDates=Object.keys(dCnt).sort();
-      // 기타실비 > 0 인 날짜만 추출
-      const datesToSync=[];
-      repExpenses.forEach((exp,i)=>{
-        if(exp.기타실비 && Number(exp.기타실비)>0 && uDates[i]){
-          datesToSync.push(uDates[i]);
-        }
-      });
+      // [v1.06] 증빙첨부 Y 또는 기타실비 > 0 인 날짜 추출
+      const datesToSync=reportExpenseDates(tripExpenseWeek);
       if(datesToSync.length===0){
-        alert('출장복명서('+getWeekLabel(tripExpenseWeek)+')에 기타실비 금액이 입력된 날짜가 없습니다.');
+        alert('출장복명서('+getWeekLabel(tripExpenseWeek)+')에 증빙첨부 Y 또는 기타실비 금액이 입력된 날짜가 없습니다.');
         return;
       }
       if(!confirm(getWeekLabel(tripExpenseWeek)+' 출장복명서의 기타실비 날짜 '+datesToSync.length+'건을 기타실비 탭에 추가할까요?')) return;
