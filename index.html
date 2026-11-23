@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v1.18 | 2026-11-23 | To-Do 박스 색: 제목 옆 색 버튼으로 박스 배경·테두리 색을 고르고, 고른 색은 Firebase에 저장돼 PC·폰에서 같이 보임 -->
 <!-- v1.17 | 2026-09-30 | 캘린더 검색: 큰 캘린더·미니 캘린더 제목 옆 검색 버튼, 대상자 이름·장소·메모로 앞뒤 기간 일정을 찾아 목록으로 보기 -->
 <!-- v1.16 | 2026-09-30 | To-Do 제목 옆 '등록' 버튼 추가(reg.html 새 탭 · 힐마루케어 대상자 등록) -->
 <!-- v1.15 | 2026-09-30 | To-Do 아래 '휴가 현황' 박스 추가: 연도별 총 발생·사용·남은 휴가, 사용 내역(날짜·종류·일수·사유), 종류별 색 막대 -->
@@ -669,6 +670,45 @@ body.wall{overflow:hidden}
   .due-row .b-draft{display:none}
   .due-name{min-width:72px}
 }
+
+/* [v1.18] To-Do 박스 색 */
+.p-todo .panel-h{position:relative}
+.p-todo[data-tc]{background:var(--tc-bg);border-color:var(--tc-bd);border-width:1.5px}
+.p-todo[data-tc] .panel-h h2,.p-todo[data-tc] .panel-h h2 .ic{color:var(--tc-acc)}
+.p-todo[data-tc] .todo{border-bottom-color:var(--tc-bd)}
+[data-tc="sky"]{--tc-bg:#eaf4ff;--tc-bd:#a9cdf5;--tc-acc:#2867ad}
+[data-tc="mint"]{--tc-bg:#e6f7f0;--tc-bd:#9fdcc2;--tc-acc:#1b7a54}
+[data-tc="yellow"]{--tc-bg:#fff8dc;--tc-bd:#ecd27a;--tc-acc:#8a6700}
+[data-tc="peach"]{--tc-bg:#fff0e6;--tc-bd:#f2bf98;--tc-acc:#b0541f}
+[data-tc="pink"]{--tc-bg:#fdecf3;--tc-bd:#f0afcb;--tc-acc:#b33d70}
+[data-tc="lavender"]{--tc-bg:#f1edff;--tc-bd:#c6b8f5;--tc-acc:#5c41b8}
+[data-tc="gray"]{--tc-bg:#f1f2f5;--tc-bd:#c4c8d4;--tc-acc:#4c5262}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) [data-tc="sky"]{--tc-bg:#11233a;--tc-bd:#4a7cb3;--tc-acc:#9ccdff}
+  :root:not([data-theme="light"]) [data-tc="mint"]{--tc-bg:#0f2e27;--tc-bd:#3f8f72;--tc-acc:#86ebc3}
+  :root:not([data-theme="light"]) [data-tc="yellow"]{--tc-bg:#2f270c;--tc-bd:#9a822c;--tc-acc:#ffdc70}
+  :root:not([data-theme="light"]) [data-tc="peach"]{--tc-bg:#352012;--tc-bd:#a8663c;--tc-acc:#ffbb92}
+  :root:not([data-theme="light"]) [data-tc="pink"]{--tc-bg:#351627;--tc-bd:#a8527a;--tc-acc:#ffa6cf}
+  :root:not([data-theme="light"]) [data-tc="lavender"]{--tc-bg:#221c42;--tc-bd:#7464bd;--tc-acc:#cdbfff}
+  :root:not([data-theme="light"]) [data-tc="gray"]{--tc-bg:#1c1f2c;--tc-bd:#646d90;--tc-acc:#d2d6ec}
+}
+:root[data-theme="dark"] [data-tc="sky"]{--tc-bg:#11233a;--tc-bd:#4a7cb3;--tc-acc:#9ccdff}
+:root[data-theme="dark"] [data-tc="mint"]{--tc-bg:#0f2e27;--tc-bd:#3f8f72;--tc-acc:#86ebc3}
+:root[data-theme="dark"] [data-tc="yellow"]{--tc-bg:#2f270c;--tc-bd:#9a822c;--tc-acc:#ffdc70}
+:root[data-theme="dark"] [data-tc="peach"]{--tc-bg:#352012;--tc-bd:#a8663c;--tc-acc:#ffbb92}
+:root[data-theme="dark"] [data-tc="pink"]{--tc-bg:#351627;--tc-bd:#a8527a;--tc-acc:#ffa6cf}
+:root[data-theme="dark"] [data-tc="lavender"]{--tc-bg:#221c42;--tc-bd:#7464bd;--tc-acc:#cdbfff}
+:root[data-theme="dark"] [data-tc="gray"]{--tc-bg:#1c1f2c;--tc-bd:#646d90;--tc-acc:#d2d6ec}
+.tc-btn{color:var(--text-2)}
+.tc-pop{position:absolute;top:100%;left:16px;z-index:30;margin-top:-6px;background:var(--surface);border:1px solid var(--border-strong);border-radius:12px;box-shadow:var(--shadow-lg);padding:12px;width:max-content;max-width:calc(100vw - 32px)}
+.tc-pop-t{font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:8px}
+.tc-sw{display:grid;grid-template-columns:repeat(4,auto);gap:8px}
+.tc-sw button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:transparent;padding:2px;font-size:11px;color:var(--text-2);border-radius:8px}
+.tc-sw i{display:block;width:34px;height:34px;border-radius:50%;border:2px solid var(--tc-bd,var(--border-strong));background:var(--tc-bg,var(--surface))}
+.tc-sw button.on i{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--tc-acc,var(--primary))}
+.tc-sw button.on{color:var(--text);font-weight:700}
+.tc-sw button[data-c=""]{--tc-bg:var(--surface);--tc-bd:var(--border-strong);--tc-acc:var(--primary)}
+.tc-sw button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -812,6 +852,8 @@ body.wall{overflow:hidden}
         <div class="panel-h">
           <h2><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 10l2 2 4-4M8 16h8"/></svg>To-Do</h2>
           <a href="reg.html" target="hwm_reg" class="btn btn-sm trip-btn" title="힐마루케어 대상자 등록 (새 탭)"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h4"/></svg>등록</a>
+          <button id="tc-btn" class="btn btn-ghost btn-icon tc-btn" type="button" title="박스 색 바꾸기" aria-label="To-Do 박스 색 바꾸기" aria-haspopup="true" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.7-.8 1.7-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.6 1.7-1.6H16a5 5 0 0 0 5-5c0-4-4-7.4-9-7.4z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg></button>
+          <div id="tc-pop" class="tc-pop hidden" role="dialog" aria-label="To-Do 박스 색"><div class="tc-pop-t">박스 색</div><div class="tc-sw" id="tc-sw"></div></div>
           <span class="sp"></span>
           <div class="chips" id="todo-filter">
             <button data-f="open" class="active">진행중</button>
@@ -1044,7 +1086,7 @@ body.wall{overflow:hidden}
 
 <script type="module">
 /* ===================== CONSTANTS ===================== */
-const APP_VERSION = 'v1.17';
+const APP_VERSION = 'v1.18';
 const ROOT = 'workmgr';              // RTDB 최상위 경로: workmgr/{uid}/...
 const TZ = 'Asia/Seoul';
 const CAL_SCOPES = ['https://www.googleapis.com/auth/calendar.events', 'https://www.googleapis.com/auth/calendar.calendarlist.readonly'];
@@ -1974,7 +2016,21 @@ function sortedTodos() {
     return (a.createdAt || 0) - (b.createdAt || 0);
   });
 }
+/* [v1.18] To-Do 박스 색 */
+const TODO_COLORS = [['', '기본'], ['sky', '하늘'], ['mint', '민트'], ['yellow', '노랑'], ['peach', '살구'], ['pink', '분홍'], ['lavender', '보라'], ['gray', '회색']];
+function applyTodoColor() {
+  const c = TODO_COLORS.some(x => x[0] && x[0] === S.settings.todoColor) ? S.settings.todoColor : '';
+  const p = $('.p-todo'); if (!p) return;
+  if (c) p.dataset.tc = c; else p.removeAttribute('data-tc');
+  const sw = $('#tc-sw');
+  if (sw) sw.innerHTML = TODO_COLORS.map(([k, n]) => `<button type="button" ${k ? `data-tc="${k}"` : ''} data-c="${k}" class="${k === c ? 'on' : ''}" aria-pressed="${k === c}" title="${n}"><i></i>${n}</button>`).join('');
+}
+function tcOpen(on) {
+  $('#tc-pop').classList.toggle('hidden', !on); $('#tc-btn').setAttribute('aria-expanded', on);
+  if (on) $('#tc-sw .on')?.focus();
+}
 function renderTodos() {
+  applyTodoColor();
   const all = sortedTodos();
   const list = all.filter(x => UI.todoF === 'all' || (UI.todoF === 'open' ? !x.done : x.done));
   const box = $('#todo-list');
@@ -2229,6 +2285,15 @@ $('#f-totodo').onclick = async () => {
 };
 
 /* ===================== To-Do ===================== */
+$('#tc-btn').onclick = e => { e.stopPropagation(); tcOpen($('#tc-pop').classList.contains('hidden')); };
+$('#tc-sw').onclick = e => {
+  const b = e.target.closest('button[data-c]'); if (!b) return;
+  const c = b.dataset.c; S.settings.todoColor = c || null;
+  applyTodoColor(); tcOpen(false); $('#tc-btn').focus();
+  db.update('settings', { todoColor: c || null }).catch(dbErr);
+};
+document.addEventListener('click', e => { if (!$('#tc-pop').classList.contains('hidden') && !e.target.closest('#tc-pop,#tc-btn')) tcOpen(false); });
+$('#tc-pop').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); tcOpen(false); $('#tc-btn').focus(); } });
 $('#todo-filter').onclick = e => { const b = e.target.closest('button'); if (!b) return; UI.todoF = b.dataset.f; $$('#todo-filter button').forEach(x => x.classList.toggle('active', x === b)); renderTodos(); };
 $('#todo-form').onsubmit = async e => {
   e.preventDefault();
