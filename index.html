@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v1.19 | 2026-12-17 | 프로젝트 마감 시 삭제 대신 보관: 제목 옆 '보관함' 버튼으로 박스 옆에 마감한 프로젝트 목록을 펼치고 접기, 할 일·세부 체크까지 그대로 보기, 다시 열기·삭제 / 넓은 화면(1640px 이상)에서는 양옆 빈 공간까지 써서 4칸 배치, 프로젝트 박스를 오른쪽 맨 위로 -->
 <!-- v1.18 | 2026-11-23 | To-Do 박스 색: 제목 옆 색 버튼으로 박스 배경·테두리 색을 고르고, 고른 색은 Firebase에 저장돼 PC·폰에서 같이 보임 -->
 <!-- v1.17 | 2026-09-30 | 캘린더 검색: 큰 캘린더·미니 캘린더 제목 옆 검색 버튼, 대상자 이름·장소·메모로 앞뒤 기간 일정을 찾아 목록으로 보기 -->
 <!-- v1.16 | 2026-09-30 | To-Do 제목 옆 '등록' 버튼 추가(reg.html 새 탭 · 힐마루케어 대상자 등록) -->
@@ -647,6 +648,12 @@ body.wall{overflow:hidden}
 .spin{width:18px;height:18px;border:2px solid var(--border-strong);border-top-color:var(--primary);border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 
+/* [v1.19] 넓은 화면: 양옆 공백까지 쓰고 프로젝트 박스를 오른쪽 맨 위 4번째 칸으로 */
+@media (min-width:1640px){
+  .hdr-in,.main{max-width:2400px}
+  .grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.95fr) minmax(0,.95fr)}
+  .grid .col-rt{grid-column:3 / 5;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+}
 @media (max-width:1180px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid .col-rt{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.grid .p-rt{min-height:0}}
 @media (max-width:899px){
   .grid{grid-template-columns:minmax(0,1fr)}
@@ -709,6 +716,37 @@ body.wall{overflow:hidden}
 .tc-sw button.on{color:var(--text);font-weight:700}
 .tc-sw button[data-c=""]{--tc-bg:var(--surface);--tc-bd:var(--border-strong);--tc-acc:var(--primary)}
 .tc-sw button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+
+/* [v1.19] 프로젝트 보관함 (박스 옆으로 펼침) */
+.p-prj{position:relative}
+.prj-arch-btn{gap:5px}
+.prj-arch-btn[aria-expanded="true"]{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
+.pa-n{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--surface-3);color:var(--text-2);font-size:11px;font-weight:800;display:inline-grid;place-items:center}
+.pa-n:empty{display:none}
+.prj-arch{position:absolute;top:0;right:calc(100% + 12px);z-index:40;width:min(400px,calc(100vw - 48px));max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);border:1.5px solid var(--border-strong);border-radius:var(--radius);box-shadow:var(--shadow-lg);overscroll-behavior:contain}
+.pa-h{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:14px 16px 10px;background:var(--surface);border-bottom:1px solid var(--border)}
+.pa-h h3{margin:0;font-size:15px;font-weight:800;flex:1}
+.pa-b{padding:10px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.pa-empty{text-align:center;color:var(--muted);font-size:13px;padding:22px 0}
+.pa-card{border:1px solid var(--border);border-radius:11px;padding:12px 12px 10px;background:var(--surface-2)}
+.pa-tg{display:flex;align-items:center;gap:6px;width:100%;border:0;background:transparent;padding:0;text-align:left;font-size:15px;font-weight:800;color:var(--text)}
+.pa-tg .car{flex:none;width:16px;height:16px;transition:transform .15s;color:var(--text-2)}
+.pa-tg[aria-expanded="true"] .car{transform:rotate(90deg)}
+.pa-tg .nm{flex:1;min-width:0;word-break:break-word}
+.pa-meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin:5px 0 8px 22px;font-size:12px;color:var(--text-2)}
+.pa-meta b{color:var(--text);font-weight:700}
+.pa-card .prog{margin:0 0 8px 22px;height:5px}
+.pa-items{margin:2px 0 8px 22px;display:flex;flex-direction:column}
+.pa-it{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px dashed var(--border);font-size:13.5px}
+.pa-it:last-child{border-bottom:0}
+.pa-it .chk{width:18px;height:18px;cursor:default}
+.pa-it .chk svg{width:11px;height:11px}
+.pa-it.done .t{text-decoration:line-through;color:var(--muted)}
+.pa-it .subs{margin-top:4px}
+.pa-it .sub-btn{cursor:default}
+.pa-acts{display:flex;gap:6px;justify-content:flex-end;margin-left:22px}
+.pa-del{color:var(--danger)}
+@media (max-width:899px){.prj-arch{right:0;left:0;width:auto;max-height:80vh}}
 </style>
 </head>
 <body>
@@ -904,9 +942,11 @@ body.wall{overflow:hidden}
         <div class="panel-h">
           <h2><svg class="ic" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>프로젝트</h2>
           <span class="sp"></span>
+          <button id="prj-arch-btn" class="btn btn-sm prj-arch-btn" type="button" aria-expanded="false" aria-controls="prj-arch" title="마감한 프로젝트 보기"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>보관함<span class="pa-n" id="prj-arch-n"></span></button>
           <button id="prj-close" class="btn btn-sm prj-close-btn">프로젝트 마감</button>
         </div>
         <div class="panel-b" id="prj-body"></div>
+        <div id="prj-arch" class="prj-arch hidden" role="region" aria-label="마감한 프로젝트 보관함"></div>
       </section>
       </div>
     </div>
@@ -1086,7 +1126,7 @@ body.wall{overflow:hidden}
 
 <script type="module">
 /* ===================== CONSTANTS ===================== */
-const APP_VERSION = 'v1.18';
+const APP_VERSION = 'v1.19';
 const ROOT = 'workmgr';              // RTDB 최상위 경로: workmgr/{uid}/...
 const TZ = 'Asia/Seoul';
 const CAL_SCOPES = ['https://www.googleapis.com/auth/calendar.events', 'https://www.googleapis.com/auth/calendar.calendarlist.readonly'];
@@ -1168,10 +1208,10 @@ let LOADED = false;
 let unsub = null;
 let DEMO = null;
 
-function emptyState() { return { reports: {}, todos: {}, routine: { items: null, weeks: {}, cal: {} }, calTrash: {}, settings: {}, dismissed: {}, project: {}, leave: {} }; }
+function emptyState() { return { reports: {}, todos: {}, routine: { items: null, weeks: {}, cal: {} }, calTrash: {}, settings: {}, dismissed: {}, project: {}, leave: {}, prjArchive: {} }; }
 function normalize(v) {
   const s = emptyState(); v = v || {};
-  s.reports = v.reports || {}; s.todos = v.todos || {}; s.calTrash = v.calTrash || {}; s.settings = v.settings || {}; s.dismissed = v.dismissed || {}; s.project = v.project || {}; s.leave = v.leave || {};
+  s.reports = v.reports || {}; s.todos = v.todos || {}; s.calTrash = v.calTrash || {}; s.settings = v.settings || {}; s.dismissed = v.dismissed || {}; s.project = v.project || {}; s.leave = v.leave || {}; s.prjArchive = v.prjArchive || {};
   s.routine.items = v.routine?.items || null; s.routine.weeks = v.routine?.weeks || {}; s.routine.cal = v.routine?.cal || {};
   for (const [id, r] of Object.entries(s.reports)) r.id = id;
   for (const [id, t] of Object.entries(s.todos)) t.id = id;
@@ -1193,7 +1233,7 @@ const db = {
   },
   async update(path, obj) {
     if (MODE === 'demo') { for (const [k, v] of Object.entries(obj)) setIn(DEMO, path + '/' + k, v); demoEmit(); return; }
-    await FB.update(FB.ref(FB.db, base() + path), obj);
+    await FB.update(FB.ref(FB.db, (base() + path).replace(/\/$/, '')), obj);   // [v1.19] 루트 여러 경로 한번에 저장
   },
   async remove(path) {
     if (MODE === 'demo') { setIn(DEMO, path, null); demoEmit(); return; }
@@ -2418,6 +2458,7 @@ function ddayTag(due) {
 }
 function renderProject() {
   const box = $('#prj-body'); if (!box) return;
+  renderPrjArchive();
   const P = S.project, items = prjItems(), done = items.filter(x => x.done).length;
   const active = document.activeElement;
   const keepName = active?.id === 'prj-name' ? active.value : null;
@@ -2536,14 +2577,88 @@ PB.addEventListener('click', e => {
 $('#prj-close').onclick = async () => {
   const P = S.project, items = prjItems(), done = items.filter(x => x.done).length;
   const nm = $('#prj-name')?.value.trim() || P.name || '이 프로젝트';
-  const msg = `'${nm}' 프로젝트를 마감할까요?\n할 일 ${items.length}개${items.length ? `(완료 ${done}개)` : ''}와 마감일이 모두 지워지고, 새 프로젝트를 입력할 수 있게 비워져요.`;
+  const msg = `'${nm}' 프로젝트를 마감할까요?\n할 일 ${items.length}개${items.length ? `(완료 ${done}개)` : ''}와 마감일이 보관함으로 옮겨지고, 박스는 새 프로젝트를 입력할 수 있게 비워져요.`;
   if (!(await askConfirm(msg, '프로젝트 마감'))) return;
   const snap = JSON.parse(JSON.stringify(P));
+  const aid = newId(), rec = prjArchRec(P, nm);   // [v1.19] 지우지 않고 보관함으로
+  S.prjArchive = { ...(S.prjArchive || {}), [aid]: rec };
   S.project = {}; PRJ.edit = null; renderProject(); renderTabs();
-  try { await db.set('project', null); } catch (e) { dbErr(e); return; }
-  toast(`'${nm}' 프로젝트를 마감했어요`, '', { label: '되돌리기', fn: () => db.set('project', snap).catch(dbErr) });
+  try { await db.update('', { project: null, ['prjArchive/' + aid]: rec }); } catch (e) { dbErr(e); return; }
+  toast(`'${nm}' 프로젝트를 마감하고 보관함에 넣었어요`, '', { label: '되돌리기', fn: () => db.update('', { project: snap, ['prjArchive/' + aid]: null }).catch(dbErr) });
   setTimeout(() => $('#prj-name')?.focus(), 50);
 };
+
+/* [v1.19] 프로젝트 보관함 */
+const PA = { open: false, exp: {} };
+function prjArchRec(P, nm) {
+  return JSON.parse(JSON.stringify(clean({ name: (P.name || '').trim() || (nm !== '이 프로젝트' ? nm : undefined), due: P.due || undefined, createdAt: P.createdAt || undefined, closedAt: Date.now(), items: P.items || undefined })));
+}
+function prjArchList() { return Object.entries(S.prjArchive || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.closedAt || 0) - (a.closedAt || 0)); }
+function prjArchItems(a) { return Object.entries(a.items || {}).map(([id, v]) => ({ id, ...v })).sort((x, y) => (!!x.done - !!y.done) || (x.createdAt || 0) - (y.createdAt || 0)); }
+function fmtTs(ts) { if (!ts) return ''; const d = new Date(ts); return fmtK(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`); }
+function renderPrjArchive() {
+  const list = prjArchList();
+  const n = $('#prj-arch-n'); if (n) n.textContent = list.length || '';
+  const btn = $('#prj-arch-btn'), el = $('#prj-arch'); if (!el) return;
+  btn.setAttribute('aria-expanded', PA.open); el.classList.toggle('hidden', !PA.open);
+  if (!PA.open) return;
+  const st = el.scrollTop;
+  el.innerHTML = `<div class="pa-h"><h3>마감한 프로젝트 ${list.length ? `<span style="color:var(--text-2);font-weight:700">${list.length}</span>` : ''}</h3><button class="btn btn-ghost btn-sm" data-ac="fold" aria-label="보관함 접기">접기 ›</button></div>
+  <div class="pa-b">${list.length ? list.map(a => {
+    const its = prjArchItems(a), dn = its.filter(x => x.done).length, ex = !!PA.exp[a.id];
+    const meta = [a.due ? `마감일 <b>${esc(fmtK(a.due))}</b>` : '마감일 미정', a.closedAt ? `<span>${esc(fmtTs(a.closedAt))} 마감</span>` : '', its.length ? `<span>완료 <b>${dn}/${its.length}</b></span>` : '<span>할 일 없음</span>'].filter(Boolean).join('');
+    const body = ex ? (its.length ? `<div class="pa-items">${its.map(x => {
+      const subs = subList(x);
+      return `<div class="pa-it ${x.done ? 'done' : ''}"><span class="chk ${x.done ? 'on' : ''}" aria-hidden="true">${ICO.check}</span><div style="flex:1;min-width:0"><div class="t">${esc(x.text || '')}</div>${subs.length ? `<div class="subs">${subs.map(v => `<span class="sub-chip ${v.done ? 'on' : ''}"><span class="sub-btn"><span class="sub-box">${ICO.check}</span>${v.text ? `<span class="sub-t">${esc(v.text)}</span>` : ''}</span></span>`).join('')}<span class="sub-cnt">${subs.filter(v => v.done).length}/${subs.length}</span></div>` : ''}</div></div>`;
+    }).join('')}</div>` : '<div class="pa-items" style="color:var(--muted);font-size:12px">적어 둔 할 일이 없어요</div>') : '';
+    return `<div class="pa-card" data-aid="${esc(a.id)}">
+      <button class="pa-tg" data-ac="tg" aria-expanded="${ex}"><svg class="ic car" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg><span class="nm">${esc(a.name || '(이름 없는 프로젝트)')}</span></button>
+      <div class="pa-meta">${meta}</div>
+      ${its.length ? `<div class="prog"><i style="width:${(dn / its.length) * 100}%"></i></div>` : ''}
+      ${body}
+      <div class="pa-acts"><button class="btn btn-ghost btn-sm pa-del" data-ac="del">삭제</button><button class="btn btn-sm" data-ac="reopen">다시 열기</button></div>
+    </div>`;
+  }).join('') : '<div class="pa-empty">아직 마감한 프로젝트가 없어요.<br>프로젝트 마감을 누르면 여기에 보관돼요.</div>'}</div>`;
+  el.scrollTop = st;
+}
+function prjArchToggle(on) {
+  PA.open = on; renderPrjArchive();
+  if (on) { const el = $('#prj-arch'); el.scrollTop = 0; el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); el.querySelector('[data-ac="fold"]')?.focus(); }
+  else $('#prj-arch-btn').focus();
+}
+$('#prj-arch-btn').onclick = () => prjArchToggle(!PA.open);
+$('#prj-arch').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); prjArchToggle(false); } });
+$('#prj-arch').addEventListener('click', async e => {
+  const b = e.target.closest('[data-ac]'); if (!b) return;
+  const ac = b.dataset.ac; if (ac === 'fold') return prjArchToggle(false);
+  const id = b.closest('.pa-card')?.dataset.aid, a = S.prjArchive?.[id]; if (!a) return;
+  const nm = a.name || '이름 없는 프로젝트';
+  if (ac === 'tg') { PA.exp[id] = !PA.exp[id]; renderPrjArchive(); return; }
+  if (ac === 'del') {
+    if (!(await askConfirm(`보관함에서 '${nm}' 프로젝트를 삭제할까요?\n할 일과 체크 기록이 모두 지워져요.`, '삭제'))) return;
+    const copy = JSON.parse(JSON.stringify(a));
+    delete S.prjArchive[id]; renderPrjArchive();
+    try { await db.remove('prjArchive/' + id); } catch (er) { dbErr(er); return; }
+    toast(`'${nm}' 프로젝트를 보관함에서 삭제했어요`, '', { label: '되돌리기', fn: () => db.set('prjArchive/' + id, copy).catch(dbErr) });
+    return;
+  }
+  if (ac === 'reopen') {
+    const P = S.project, cur = prjItems(), hasCur = !!(P.name || P.due || cur.length);
+    const curNm = (P.name || '').trim() || '지금 프로젝트';
+    const msg = hasCur
+      ? `지금 진행 중인 '${curNm}'을(를) 보관함으로 옮기고, '${nm}' 프로젝트를 다시 열까요?`
+      : `'${nm}' 프로젝트를 다시 열까요?\n보관함에서 빠지고 프로젝트 박스로 돌아가요.`;
+    if (!(await askConfirm(msg, '다시 열기'))) return;
+    const prevP = JSON.parse(JSON.stringify(P)), copy = JSON.parse(JSON.stringify(a));
+    const back = JSON.parse(JSON.stringify(clean({ name: a.name || undefined, due: a.due || undefined, createdAt: a.createdAt || Date.now(), items: a.items || undefined })));
+    const upd = { project: back, ['prjArchive/' + id]: null }, nid = hasCur ? newId() : null;
+    if (hasCur) { const r = prjArchRec(P, curNm); upd['prjArchive/' + nid] = r; S.prjArchive[nid] = r; }
+    delete S.prjArchive[id]; S.project = back; PRJ.edit = null; delete PA.exp[id];
+    renderProject(); renderTabs();
+    try { await db.update('', upd); } catch (er) { dbErr(er); return; }
+    toast(`'${nm}' 프로젝트를 다시 열었어요`, '', { label: '되돌리기', fn: () => db.update('', { project: hasCur ? prevP : null, ['prjArchive/' + id]: copy, ...(nid ? { ['prjArchive/' + nid]: null } : {}) }).catch(dbErr) });
+  }
+});
 
 /* ===================== 휴가 현황 ===================== */
 const LV_TYPES = {
